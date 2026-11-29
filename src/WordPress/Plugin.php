@@ -18,7 +18,7 @@ use Taxmod\Core\Import\Mail\ShopMailParser;
  */
 final class Plugin
 {
-    public const VERSION    = '0.0.24';
+    public const VERSION    = '0.0.25';
     /** The connection is set up in the configuration (D-1585): the modeller's right «configure». */
     public const CAPABILITY = \Taxmod\WordPress\Rights::CONFIGURE;
     public const TAB        = 'dhl';
@@ -42,6 +42,17 @@ final class Plugin
     }
 
     public static function boot(): void
+    {
+        // `new self()` resolves every class constant, and CAPABILITY names the modeller's rights table, which loads
+        // after this file (alphabetical order): started once every plugin is, and only with the modeller there.
+        add_action('plugins_loaded', static function (): void {
+            if (class_exists(\Taxmod\WordPress\Rights::class)) {
+                self::start();
+            }
+        }, 0);
+    }
+
+    private static function start(): void
     {
         $plugin = new self();
 
