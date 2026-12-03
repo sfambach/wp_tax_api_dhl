@@ -133,7 +133,7 @@ final class SettingsScreen
             ListPage::money(((int) ($last['balance'] ?? 0)) / 100, 'EUR'),
             ListPage::date((string) $last['at'], true) ?: (string) $last['at']
         )) . ((string) ($last['notice'] ?? '') === '' ? '' : ' ' . esc_html((string) $last['notice'])) . '</p>'
-            . '<table class="widefat striped" style="max-width:60em"><thead><tr><th>' . esc_html__('ID', 'taxapidhl') . '</th><th>' . esc_html__('Print format', 'taxapidhl')
+            . '<table class="widefat striped taxmod-max-60em"><thead><tr><th>' . esc_html__('ID', 'taxapidhl') . '</th><th>' . esc_html__('Print format', 'taxapidhl')
             . '</th><th>' . esc_html__('Type', 'taxapidhl') . '</th><th>' . esc_html__('Size (mm)', 'taxapidhl') . '</th><th>' . esc_html__('Address', 'taxapidhl') . '</th></tr></thead><tbody>';
 
         foreach (is_array($last['formats'] ?? null) ? $last['formats'] : [] as $format) {
@@ -170,7 +170,7 @@ final class SettingsScreen
             (string) ($summary['stage'] ?? ''),
             (string) ($summary['status'] ?? ''),
             (string) ($last['at'] ?? '')
-        )) . '</p><table class="widefat striped" style="max-width:60em"><thead><tr><th>' . esc_html__('Time', 'taxapidhl') . '</th><th>'
+        )) . '</p><table class="widefat striped taxmod-max-60em"><thead><tr><th>' . esc_html__('Time', 'taxapidhl') . '</th><th>'
             . esc_html__('Code', 'taxapidhl') . '</th><th>' . esc_html__('Event', 'taxapidhl') . '</th><th>' . esc_html__('Place', 'taxapidhl') . '</th></tr></thead><tbody>';
 
         foreach (is_array($last['events'] ?? null) ? $last['events'] : [] as $event) {
