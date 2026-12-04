@@ -18,7 +18,7 @@ use Taxmod\Core\Import\Mail\ShopMailParser;
  */
 final class Plugin
 {
-    public const VERSION    = '0.0.26';
+    public const VERSION    = '0.0.27';
     /** The connection is set up in the configuration (D-1585): the modeller's right «configure». */
     public const CAPABILITY = \Taxmod\WordPress\Rights::CONFIGURE;
     public const TAB        = 'dhl';
@@ -33,12 +33,18 @@ final class Plugin
     private const NOTICES = 'taxapidhl_notices_';
 
     /**
-     * Whether the modeller is 0.2.172 or later (D-1409, D-1415; ListPage::button/money/date, D-1500) — asked by version, not by loading its classes: method_exists() on
+     * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot drift.
+     * A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
+     */
+    public const MIN_MODELLER = '0.2.237';
+
+    /**
+     * Whether the modeller is MIN_MODELLER or later (D-1409, D-1415; ListPage::button/money/date, D-1500) — asked by version, not by loading its classes: method_exists() on
      * ListPage compiled the 67 KB list page on every page view (D-1187; review 2026-11-17, Befund 6).
      */
     private static function modellerFits(): bool
     {
-        return class_exists(\Taxmod\WordPress\Plugin::class, false) && version_compare(\Taxmod\WordPress\Plugin::VERSION, '0.2.237', '>=');
+        return class_exists(\Taxmod\WordPress\Plugin::class, false) && version_compare(\Taxmod\WordPress\Plugin::VERSION, self::MIN_MODELLER, '>=');
     }
 
     public static function boot(): void
@@ -59,10 +65,10 @@ final class Plugin
         // D-1500: the German texts in languages/ — WordPress finds a plugin's own folder only when asked.
         add_action('init', static fn () => load_plugin_textdomain('taxapidhl', false, dirname(plugin_basename(dirname(__DIR__, 2) . '/wp-tax-api-dhl.php')) . '/languages'), 1);
 
-        // D-1409, D-1415: this release stands on the modeller 0.2.237 (rights table D-1585; ListPage::field D-1501; shared parser frame, HTTP block, ListPage::acting; button/money/date D-1500); an older one says so.
+        // D-1409, D-1415: this release stands on the modeller MIN_MODELLER (rights table D-1585; ListPage::field D-1501; shared parser frame, HTTP block, ListPage::acting; button/money/date D-1500); an older one says so.
         add_action('admin_notices', static function (): void {
             if (class_exists(\Taxmod\WordPress\Plugin::class, false) && ! self::modellerFits()) {
-                print '<div class="notice notice-warning"><p><strong>Taxmod DHL:</strong> ' . esc_html__('needs the Taxonomy Modeller 0.2.237 or later.', 'taxapidhl') . '</p></div>';
+                print '<div class="notice notice-warning"><p><strong>Taxmod DHL:</strong> ' . esc_html(sprintf(/* translators: %s: the oldest Taxonomy Modeller version this module runs on */ __('needs the Taxonomy Modeller %s or later.', 'taxapidhl'), self::MIN_MODELLER)) . '</p></div>';
             }
         });
         add_filter('taxmod_config_tabs', $plugin->registerTab(...));
