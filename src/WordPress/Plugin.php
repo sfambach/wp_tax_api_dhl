@@ -18,7 +18,7 @@ use Taxmod\Core\Import\Mail\ShopMailParser;
  */
 final class Plugin
 {
-    public const VERSION    = '0.0.27';
+    public const VERSION    = '0.0.28';
     /** The connection is set up in the configuration (D-1585): the modeller's right «configure». */
     public const CAPABILITY = \Taxmod\WordPress\Rights::CONFIGURE;
     public const TAB        = 'dhl';
@@ -83,7 +83,7 @@ final class Plugin
         });
         // Only on this module's tab: `SettingsScreen::probeForms(...)` compiled the settings screen on every page view (D-1187).
         add_action('admin_footer', static function (): void {
-            // D-NEU (09.12.2026): or on the logistics page the modeller drew it on.
+            // D-1741 (09.12.2026): or on the logistics page the modeller drew it on.
             if ((($_GET['page'] ?? '') === 'taxmod-settings' && ($_GET['tab'] ?? '') === self::TAB) || (method_exists(\Taxmod\WordPress\Admin\SettingsScreen::class, 'shows') && \Taxmod\WordPress\Admin\SettingsScreen::shows(self::TAB))) {
                 SettingsScreen::probeForms();
             }
@@ -300,7 +300,7 @@ final class Plugin
 
     public static function settingsUrl(): string
     {
-        // D-NEU (09.12.2026): the tab stands where the logistics puts it (Logistik › Einstellungen › Module).
+        // D-1741 (09.12.2026): the tab stands where the logistics puts it (Logistik › Einstellungen › Module).
         return (method_exists(\Taxmod\WordPress\Admin\SettingsScreen::class, 'tabUrl') ? \Taxmod\WordPress\Admin\SettingsScreen::tabUrl(self::TAB) : admin_url('admin.php?page=taxmod-settings&tab=' . self::TAB));
     }
 

@@ -188,7 +188,7 @@ final class SettingsScreen
         $page = isset($_GET['page']) && is_string($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
         $tab = isset($_GET['tab']) && is_string($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
 
-        // D-NEU (09.12.2026): the tab may stand on a logistics page; the modeller says whether it drew it.
+        // D-1741 (09.12.2026): the tab may stand on a logistics page; the modeller says whether it drew it.
         $shown = method_exists(\Taxmod\WordPress\Admin\SettingsScreen::class, 'shows') && \Taxmod\WordPress\Admin\SettingsScreen::shows(Plugin::TAB);
 
         if ((! $shown && ($page !== 'taxmod-settings' || $tab !== Plugin::TAB)) || ! current_user_can(Plugin::CAPABILITY)) {
