@@ -151,7 +151,7 @@ final class SettingsScreen
     {
         $html = '<h2>' . esc_html__('Track a shipment (probe, nothing is written)', 'taxapidhl') . '</h2>'
             . '<p>' . ListPage::field(InputKind::Line, 'tracking', '', ['form' => 'taxapidhl-probe', 'size' => 30, 'placeholder' => __('Tracking number', 'taxapidhl')]) . ' '
-            . SelectMarkup::of('service', array_combine(\TaxApiDhl\Core\Api\TrackingClient::SERVICES, \TaxApiDhl\Core\Api\TrackingClient::SERVICES), null, true, 'taxapidhl-probe', nothingWord: __('Service: automatic', 'taxapidhl')) . ' '
+            . SelectMarkup::of('service', SelectMarkup::ordered(array_combine(\TaxApiDhl\Core\Api\TrackingClient::SERVICES, \TaxApiDhl\Core\Api\TrackingClient::SERVICES)), null, true, 'taxapidhl-probe', nothingWord: __('Service: automatic', 'taxapidhl')) . ' '
             . ListPage::field(InputKind::Line, 'postal_code', '', ['form' => 'taxapidhl-probe', 'size' => 8, 'placeholder' => __('Recipient postcode', 'taxapidhl')]) . ' '
             . ListPage::button(__('Track', 'taxapidhl'), '', false, '', '', 'taxapidhl-probe') . '</p>';
 
