@@ -83,7 +83,8 @@ final class Plugin
         });
         // Only on this module's tab: `SettingsScreen::probeForms(...)` compiled the settings screen on every page view (D-1187).
         add_action('admin_footer', static function (): void {
-            if (($_GET['page'] ?? '') === 'taxmod-settings' && ($_GET['tab'] ?? '') === self::TAB) {
+            // D-NEU (09.12.2026): or on the logistics page the modeller drew it on.
+            if ((($_GET['page'] ?? '') === 'taxmod-settings' && ($_GET['tab'] ?? '') === self::TAB) || (method_exists(\Taxmod\WordPress\Admin\SettingsScreen::class, 'shows') && \Taxmod\WordPress\Admin\SettingsScreen::shows(self::TAB))) {
                 SettingsScreen::probeForms();
             }
         });
@@ -299,7 +300,8 @@ final class Plugin
 
     public static function settingsUrl(): string
     {
-        return admin_url('admin.php?page=taxmod-settings&tab=' . self::TAB);
+        // D-NEU (09.12.2026): the tab stands where the logistics puts it (Logistik › Einstellungen › Module).
+        return (method_exists(\Taxmod\WordPress\Admin\SettingsScreen::class, 'tabUrl') ? \Taxmod\WordPress\Admin\SettingsScreen::tabUrl(self::TAB) : admin_url('admin.php?page=taxmod-settings&tab=' . self::TAB));
     }
 
     private function back(): never
