@@ -4,6 +4,7 @@ namespace TaxApiDhl\WordPress;
 
 use Taxmod\Core\Description\InputKind;
 use Taxmod\WordPress\Admin\ListPage;
+use Taxmod\WordPress\Admin\Table;
 use Taxmod\WordPress\Draw\SelectMarkup;
 use TaxApiDhl\Core\Api\Environment;
 
@@ -41,12 +42,10 @@ final class SettingsScreen
         $current = $this->access->environment();
         $environments = [Environment::Sandbox->value => __('Sandbox (sample data, for the connection test)', 'taxapidhl'), Environment::Production->value => __('Production (real shipments)', 'taxapidhl')];
 
-        $html .= '<table class="form-table" role="presentation"><tbody>'
-            . '<tr><th scope="row"><label for="taxapidhl-environment">' . esc_html__('Server', 'taxapidhl') . '</label></th>'
-            . '<td>' . SelectMarkup::of('taxapidhl_environment', $environments, $current->value, false, attributes: ['id' => 'taxapidhl-environment']) . '</td></tr>'
-            . '<tr><th scope="row"><label for="taxapidhl-api-key">' . esc_html__('API key', 'taxapidhl') . '</label></th>'
-            . '<td>' . ListPage::field(InputKind::Secret, 'taxapidhl_api_key', '', ['id' => 'taxapidhl-api-key', 'size' => 40, 'placeholder' => $this->access->hasStoredKey() ? __('stored — leave empty to keep it', 'taxapidhl') : '']) . '</td></tr>'
-            . '</tbody></table>';
+        $html .= ListPage::settings([
+            ['label' => __('Server', 'taxapidhl'), 'control' => SelectMarkup::of('taxapidhl_environment', $environments, $current->value, false, attributes: ['id' => 'taxapidhl-environment']), 'for' => 'taxapidhl-environment'],
+            ['label' => __('API key', 'taxapidhl'), 'control' => ListPage::field(InputKind::Secret, 'taxapidhl_api_key', '', ['id' => 'taxapidhl-api-key', 'size' => 40, 'placeholder' => $this->access->hasStoredKey() ? __('stored — leave empty to keep it', 'taxapidhl') : '']), 'for' => 'taxapidhl-api-key'],
+        ]);
 
         $html .= $this->portokasseFields();
         $last = get_option(Plugin::LAST_CHECK);
@@ -81,9 +80,12 @@ final class SettingsScreen
             Tracker::DAILY_BUDGET
         )) . '</p>';
         // D-1435: one setting for every carrier module; it is saved with the tab.
-        $html .= '<p><label for="taxapidhl-fresh-hours">' . esc_html__('Minimum gap for the tracking status (DHL and GLS), hours', 'taxapidhl') . '</label> '
-            . ListPage::field(InputKind::Number, 'taxapidhl_fresh_hours', (string) Tracker::freshHours(), ['id' => 'taxapidhl-fresh-hours', 'min' => 0, 'max' => 168, 'step' => 1]) . ' <span class="description">'
-            . esc_html__('A tracking status younger than this is not asked again; delivered parcels never.', 'taxapidhl') . '</span></p>';
+        $html .= ListPage::settings([[
+            'label'   => __('Minimum gap for the tracking status (DHL and GLS), hours', 'taxapidhl'),
+            'control' => ListPage::field(InputKind::Number, 'taxapidhl_fresh_hours', (string) Tracker::freshHours(), ['id' => 'taxapidhl-fresh-hours', 'min' => 0, 'max' => 168, 'step' => 1]),
+            'hint'    => __('A tracking status younger than this is not asked again; delivered parcels never.', 'taxapidhl'),
+            'for'     => 'taxapidhl-fresh-hours',
+        ]]);
 
         return $html . ($this->access->apiKey() === null ? '' : $this->probe()) . $this->portokasse();
     }
@@ -96,18 +98,22 @@ final class SettingsScreen
 
         return '<h3>' . esc_html__('Internetmarke (Portokasse)', 'taxapidhl') . '</h3>'
             . '<p>' . esc_html__('For letter postage. The app needs the API «Post DE Internetmarke»; secret and password are stored encrypted. For tests use a developer Portokasse — its stamps print «Muster».', 'taxapidhl') . '</p>'
-            . '<table class="form-table" role="presentation"><tbody>'
-            . self::inputRow('im_client_id', __('Client ID (API key)', 'taxapidhl'), 'text', $shown['client_id'], __('empty — the API key above', 'taxapidhl'))
-            . self::inputRow('im_client_secret', __('Client secret', 'taxapidhl'), 'password', '', $shown['has_secret'] ? $kept : '')
-            . self::inputRow('im_username', __('Portokasse user (e-mail)', 'taxapidhl'), 'text', $shown['username'], '')
-            . self::inputRow('im_password', __('Portokasse password', 'taxapidhl'), 'password', '', $shown['has_password'] ? $kept : '')
-            . '</tbody></table>';
+            . ListPage::settings([
+                self::inputRow('im_client_id', __('Client ID (API key)', 'taxapidhl'), 'text', $shown['client_id'], __('empty — the API key above', 'taxapidhl')),
+                self::inputRow('im_client_secret', __('Client secret', 'taxapidhl'), 'password', '', $shown['has_secret'] ? $kept : ''),
+                self::inputRow('im_username', __('Portokasse user (e-mail)', 'taxapidhl'), 'text', $shown['username'], ''),
+                self::inputRow('im_password', __('Portokasse password', 'taxapidhl'), 'password', '', $shown['has_password'] ? $kept : ''),
+            ]);
     }
 
-    private static function inputRow(string $name, string $label, string $type, string $value, string $placeholder): string
+    /** @return array{label: string, control: string, for: string} a row of {@see ListPage::settings()} */
+    private static function inputRow(string $name, string $label, string $type, string $value, string $placeholder): array
     {
-        return '<tr><th scope="row"><label for="taxapidhl-' . esc_attr($name) . '">' . esc_html($label) . '</label></th>'
-            . '<td>' . ListPage::field($type === 'password' ? InputKind::Secret : InputKind::Line, 'taxapidhl_' . $name, $value, ['id' => 'taxapidhl-' . $name, 'size' => 40, 'placeholder' => $placeholder]) . '</td></tr>';
+        return [
+            'label'   => $label,
+            'control' => ListPage::field($type === 'password' ? InputKind::Secret : InputKind::Line, 'taxapidhl_' . $name, $value, ['id' => 'taxapidhl-' . $name, 'size' => 40, 'placeholder' => $placeholder]),
+            'for'     => 'taxapidhl-' . $name,
+        ];
     }
 
     /** The Portokasse probe: balance and print formats, label printers first. Buys nothing. */
@@ -132,18 +138,22 @@ final class SettingsScreen
             (string) ($last['user'] ?? ''),
             ListPage::money(((int) ($last['balance'] ?? 0)) / 100, 'EUR'),
             ListPage::date((string) $last['at'], true) ?: (string) $last['at']
-        )) . ((string) ($last['notice'] ?? '') === '' ? '' : ' ' . esc_html((string) $last['notice'])) . '</p>'
-            . '<table class="widefat striped taxmod-max-60em"><thead><tr><th>' . esc_html__('ID', 'taxapidhl') . '</th><th>' . esc_html__('Print format', 'taxapidhl')
-            . '</th><th>' . esc_html__('Type', 'taxapidhl') . '</th><th>' . esc_html__('Size (mm)', 'taxapidhl') . '</th><th>' . esc_html__('Address', 'taxapidhl') . '</th></tr></thead><tbody>';
+        )) . ((string) ($last['notice'] ?? '') === '' ? '' : ' ' . esc_html((string) $last['notice'])) . '</p>';
+
+        $rows = [];
 
         foreach (is_array($last['formats'] ?? null) ? $last['formats'] : [] as $format) {
             $format = is_array($format) ? $format : [];
-            $html .= '<tr><td>' . esc_html((string) ($format['id'] ?? '')) . '</td><td>' . esc_html((string) ($format['name'] ?? '')) . '</td><td>'
-                . esc_html((string) ($format['type'] ?? '')) . '</td><td>' . esc_html(ListPage::number((float) ($format['width'] ?? 0)) . ' × ' . ListPage::number((float) ($format['height'] ?? 0)))
-                . '</td><td>' . (empty($format['address']) ? '–' : '✓') . '</td></tr>';
+            $rows[] = [
+                esc_html((string) ($format['id'] ?? '')),
+                esc_html((string) ($format['name'] ?? '')),
+                esc_html((string) ($format['type'] ?? '')),
+                esc_html(ListPage::number((float) ($format['width'] ?? 0)) . ' × ' . ListPage::number((float) ($format['height'] ?? 0))),
+                empty($format['address']) ? '–' : '✓',
+            ];
         }
 
-        return $html . '</tbody></table>';
+        return $html . Table::plain([[__('ID', 'taxapidhl')], [__('Print format', 'taxapidhl')], [__('Type', 'taxapidhl')], [__('Size (mm)', 'taxapidhl')], [__('Address', 'taxapidhl')]], $rows, '', 'taxmod-max-60em');
     }
 
     /** A form of its own, tied by `form=` to the probe form in the footer, because the tab itself sits inside the modeller's form (D-981). */
@@ -170,16 +180,16 @@ final class SettingsScreen
             (string) ($summary['stage'] ?? ''),
             (string) ($summary['status'] ?? ''),
             (string) ($last['at'] ?? '')
-        )) . '</p><table class="widefat striped taxmod-max-60em"><thead><tr><th>' . esc_html__('Time', 'taxapidhl') . '</th><th>'
-            . esc_html__('Code', 'taxapidhl') . '</th><th>' . esc_html__('Event', 'taxapidhl') . '</th><th>' . esc_html__('Place', 'taxapidhl') . '</th></tr></thead><tbody>';
+        )) . '</p>';
+
+        $rows = [];
 
         foreach (is_array($last['events'] ?? null) ? $last['events'] : [] as $event) {
             $event = is_array($event) ? $event : [];
-            $html .= '<tr><td>' . esc_html((string) ($event['at'] ?? '')) . '</td><td>' . esc_html((string) ($event['code'] ?? '')) . '</td><td>'
-                . esc_html((string) ($event['text'] ?? '')) . '</td><td>' . esc_html((string) ($event['place'] ?? '')) . '</td></tr>';
+            $rows[] = [esc_html((string) ($event['at'] ?? '')), esc_html((string) ($event['code'] ?? '')), esc_html((string) ($event['text'] ?? '')), esc_html((string) ($event['place'] ?? ''))];
         }
 
-        return $html . '</tbody></table>';
+        return $html . Table::plain([[__('Time', 'taxapidhl')], [__('Code', 'taxapidhl')], [__('Event', 'taxapidhl')], [__('Place', 'taxapidhl')]], $rows, '', 'taxmod-max-60em');
     }
 
     /** The probes' own forms, printed after the modeller's page so they do not nest in the tab's form. */
