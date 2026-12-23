@@ -79,8 +79,10 @@ final class Plugin
                 return;
             }
 
-            add_action('admin_post_' . self::PROBE, ListPage::acting($plugin->handleProbe(...), self::settingsUrl()));
-            add_action('admin_post_' . self::PORTOKASSE, ListPage::acting($plugin->handlePortokasse(...), self::settingsUrl()));
+            // Stage 2.0 item N28: the way back is built when the act runs — settingsUrl() reads the translated tab table, which on
+            // plugins_loaded loaded the texts too early.
+            add_action('admin_post_' . self::PROBE, static fn () => ListPage::acting($plugin->handleProbe(...), self::settingsUrl())());
+            add_action('admin_post_' . self::PORTOKASSE, static fn () => ListPage::acting($plugin->handlePortokasse(...), self::settingsUrl())());
         });
         // Only on this module's tab: `SettingsScreen::probeForms(...)` compiled the settings screen on every page view (D-1187).
         add_action('admin_footer', static function (): void {
