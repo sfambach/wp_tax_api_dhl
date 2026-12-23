@@ -119,7 +119,7 @@ final class SettingsScreen
     /** The Portokasse probe: balance and print formats, label printers first. Buys nothing. */
     private function portokasse(): string
     {
-        $html = '<h2>' . esc_html__('Portokasse (probe, nothing is bought)', 'taxapidhl') . '</h2>';
+        $html = \Taxmod\WordPress\Admin\Screen::title(__('Portokasse (probe, nothing is bought)', 'taxapidhl'));
 
         if ((new StoredPortokasse($this->access))->access() !== null) {
             // D-1500: the Configuration page has one toolbar (Save); a section's own act stands in its section.
@@ -159,7 +159,7 @@ final class SettingsScreen
     /** A form of its own, tied by `form=` to the probe form in the footer, because the tab itself sits inside the modeller's form (D-981). */
     private function probe(): string
     {
-        $html = '<h2>' . esc_html__('Track a shipment (probe, nothing is written)', 'taxapidhl') . '</h2>'
+        $html = \Taxmod\WordPress\Admin\Screen::title(__('Track a shipment (probe, nothing is written)', 'taxapidhl'))
             . '<p>' . ListPage::field(InputKind::Line, 'tracking', '', ['form' => 'taxapidhl-probe', 'size' => 30, 'placeholder' => __('Tracking number', 'taxapidhl')]) . ' '
             . SelectMarkup::of('service', SelectMarkup::ordered(array_combine(\TaxApiDhl\Core\Api\TrackingClient::SERVICES, \TaxApiDhl\Core\Api\TrackingClient::SERVICES)), null, true, 'taxapidhl-probe', nothingWord: __('Service: automatic', 'taxapidhl')) . ' '
             . ListPage::field(InputKind::Line, 'postal_code', '', ['form' => 'taxapidhl-probe', 'size' => 8, 'placeholder' => __('Recipient postcode', 'taxapidhl')]) . ' '
